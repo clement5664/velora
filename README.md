@@ -37,3 +37,10 @@ Règles clés :
 - Pas de solde négatif, sauf si le découvert simulé est activé dans Profil → Règles de simulation.
 - L’historique de démonstration est verrouillé ; les opérations créées par l’utilisateur peuvent être annulées
   (si le compte crédité a encore les fonds), puis supprimées une fois annulées.
+
+## Application mobile (PWA)
+
+Velora est une Progressive Web App : une fois en ligne en HTTPS, elle s'installe sur l'écran d'accueil
+(iPhone : Safari → Partager → « Sur l'écran d'accueil » ; Android : Chrome → ⋮ → « Installer l'application »),
+s'ouvre en plein écran et fonctionne hors connexion. Le workflow `.github/workflows/deploy.yml` la publie
+automatiquement sur GitHub Pages à chaque push sur `main` (Settings → Pages → Source : GitHub Actions).
