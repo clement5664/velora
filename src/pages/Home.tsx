@@ -50,9 +50,9 @@ export function HomePage() {
   return (
     <motion.div variants={container} initial="initial" animate="animate">
       <PageHeader title={`${greeting()}, ${state.profile.firstName}`} subtitle={
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate">{new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-            <DemoTag className="shrink-0 lg:hidden" />
+          <span className="flex items-center gap-2">
+            {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+            <DemoTag className="lg:hidden" />
           </span>
         } />
 

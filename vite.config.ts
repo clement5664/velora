@@ -23,9 +23,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        // Android colore la barre de navigation du système avec ces valeurs (fixées à l'installation).
-        background_color: '#09090d',
-        theme_color: '#09090d',
+        background_color: '#f6f6f3',
+        theme_color: '#f6f6f3',
         categories: ['finance', 'education'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
