@@ -78,10 +78,6 @@ function Sidebar() {
       </nav>
 
       <div className="mt-auto space-y-3">
-        <div className="rounded-2xl border border-line bg-surface p-3.5">
-          <SimBadge />
-          <p className="mt-2.5 text-[12px] leading-relaxed text-ink-3">Application de démonstration. Aucun argent réel, aucun compte bancaire réel, coordonnées invalides.</p>
-        </div>
         <button type="button" onClick={() => navigate('/profil')} className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-surface-2">
           <Avatar name={`${profile.firstName} ${profile.lastName}`} src={profile.avatar} size={34} />
           <div className="min-w-0">
