@@ -44,7 +44,7 @@ interface Props {
 }
 
 /** Realistic-looking card visual. Never displays a usable PAN or CVV. */
-export function BankCard({ card, revealed, className, interactive }: Props) {
+export function BankCard({ card, className, interactive }: Props) {
   const light = card.design === 'pearl';
   const fg = light ? 'text-[#14141c]' : 'text-white';
   const sub = light ? 'text-[#14141c]/55' : 'text-white/60';
@@ -74,7 +74,6 @@ export function BankCard({ card, revealed, className, interactive }: Props) {
           </div>
           <div className="text-right">
             <div className={cn('text-[clamp(8px,2.4cqw,10px)] font-semibold tracking-[0.14em] uppercase', sub)}>{card.virtual ? 'Virtuelle' : 'Physique'}</div>
-            <div className={cn('mt-0.5 text-[clamp(7px,2cqw,9px)] font-medium tracking-[0.12em] uppercase', sub)}>Simulation</div>
           </div>
         </div>
 
@@ -90,7 +89,7 @@ export function BankCard({ card, revealed, className, interactive }: Props) {
 
         <div>
           <div className="tnum font-mono text-[clamp(13px,5cqw,19px)] tracking-[0.14em]">
-            {revealed ? `DEMO 0000 0000 ${card.last4}` : `•••• •••• •••• ${card.last4}`}
+            {`•••• •••• •••• ${card.last4}`}
           </div>
           <div className="mt-[3%] flex items-end justify-between gap-2">
             <div className="min-w-0">
@@ -101,9 +100,12 @@ export function BankCard({ card, revealed, className, interactive }: Props) {
               <div className={cn('text-[clamp(7px,2cqw,9px)] tracking-[0.14em] uppercase', sub)}>Expire</div>
               <div className="tnum text-[clamp(10px,3.2cqw,13px)] font-medium">{card.expiry}</div>
             </div>
-            <div className="shrink-0 text-right">
-              <div className={cn('rounded-md border px-1.5 py-0.5 text-[clamp(8px,2.4cqw,10px)] font-bold tracking-[0.16em]', light ? 'border-black/20' : 'border-white/35')}>DEMO</div>
-            </div>
+            <svg viewBox="0 0 24 24" className="h-auto w-[8%] shrink-0 opacity-80" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M8.5 7.5a6.5 6.5 0 0 1 0 9" />
+              <path d="M12 5a10 10 0 0 1 0 14" />
+              <path d="M15.5 2.5a13.5 13.5 0 0 1 0 19" />
+              <path d="M5 10a3 3 0 0 1 0 4" />
+            </svg>
           </div>
         </div>
       </div>

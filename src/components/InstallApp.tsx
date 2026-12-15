@@ -57,7 +57,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
           <Step n={4}>Velora apparaît avec vos autres applications et fonctionne même hors connexion.</Step>
         </ol>
       )}
-      <p className="mt-6 text-[12px] leading-relaxed text-ink-3">Vos données fictives restent sur l’appareil. Chaque téléphone a sa propre simulation.</p>
+      <p className="mt-6 text-[12px] leading-relaxed text-ink-3">Vos données restent sur l’appareil.</p>
     </Modal>
   );
 }

@@ -131,7 +131,7 @@ export function HistoryPage() {
 
   return (
     <div>
-      <PageHeader title="Historique" subtitle={`${state.transactions.length} opérations simulées`} />
+      <PageHeader title="Historique" subtitle={`${state.transactions.length} opérations`} />
 
       <Card className="p-4 sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">

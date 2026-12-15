@@ -29,7 +29,7 @@ import { useBank } from '../store/bank';
 import { useUI } from '../store/ui';
 import { Avatar, Logo } from './brand';
 import { Modal, useMediaQuery } from './ui/Modal';
-import { EmptyState, IconButton, SimBadge } from './ui/primitives';
+import { DemoTag, EmptyState, IconButton } from './ui/primitives';
 
 export const NAV: { to: string; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Accueil', icon: House },
@@ -58,7 +58,10 @@ function Sidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-line bg-bg px-4 py-6 lg:flex">
       <button type="button" onClick={() => navigate('/')} className="mb-8 self-start px-2" aria-label="Accueil Velora">
-        <Logo />
+        <span className="flex items-center gap-2">
+          <Logo />
+          <DemoTag />
+        </span>
       </button>
       <nav className="flex flex-col gap-0.5" aria-label="Navigation principale">
         {NAV.map((item) => {
@@ -84,7 +87,7 @@ function Sidebar() {
             <div className="truncate text-[13.5px] font-medium">
               {profile.firstName} {profile.lastName}
             </div>
-            <div className="truncate text-[12px] text-ink-3">Velora Premium · démo</div>
+            <div className="truncate text-[12px] text-ink-3">Velora Premium</div>
           </div>
         </button>
       </div>
@@ -151,9 +154,6 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           </button>
         ))}
       </div>
-      <div className="mt-4 flex justify-center">
-        <SimBadge />
-      </div>
     </Modal>
   );
 }
@@ -204,7 +204,7 @@ function NotificationsContent({ onClose }: { onClose: () => void }) {
         </div>
       )}
       {notifications.length === 0 ? (
-        <EmptyState icon={<Bell className="size-6" />} title="Aucune notification" body="Vos dépôts, virements et alertes de budget simulés apparaîtront ici." />
+        <EmptyState icon={<Bell className="size-6" />} title="Aucune notification" body="Vos dépôts, virements et alertes de budget apparaîtront ici." />
       ) : (
         <div className="-mx-1 space-y-0.5">
           {notifications.map((n) => (
@@ -332,10 +332,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       <Sidebar />
-      <div className="sticky top-0 z-30 flex items-end justify-center border-b border-warning/15 bg-warning-soft pt-[env(safe-area-inset-top)] text-[10.5px] font-semibold tracking-[0.08em] text-warning uppercase backdrop-blur-xl lg:hidden">
-        <span className="flex h-7 items-center">
-        Simulation — argent fictif</span>
-      </div>
+      <div className="h-[env(safe-area-inset-top)] lg:hidden" />
       <main className="lg:pl-[248px]">
         <div className="mx-auto w-full max-w-[1240px] px-4 pt-5 pb-28 sm:px-6 sm:pt-7 lg:px-10 lg:pt-9 lg:pb-16">{children}</div>
       </main>
@@ -349,7 +346,7 @@ export function Toaster() {
   const toasts = useUI((s) => s.toasts);
   const dismiss = useUI((s) => s.dismiss);
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+2.5rem)] z-[80] flex flex-col items-center gap-2 px-4 sm:top-auto sm:right-6 sm:bottom-6 sm:left-auto sm:items-end lg:top-auto" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[80] flex flex-col items-center gap-2 px-4 sm:top-auto sm:right-6 sm:bottom-6 sm:left-auto sm:items-end lg:top-auto" aria-live="polite">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div

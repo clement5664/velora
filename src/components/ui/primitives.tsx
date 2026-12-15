@@ -389,3 +389,8 @@ export function Row({ label, children, className }: { label: string; children: R
     </div>
   );
 }
+
+/** Discreet marker that the app is a demonstration product. */
+export function DemoTag({ className }: { className?: string }) {
+  return <span className={cn('inline-flex h-[18px] items-center rounded-full border border-line-strong px-1.5 text-[10px] font-medium tracking-normal text-ink-3 normal-case align-middle', className)}>Démo</span>;
+}

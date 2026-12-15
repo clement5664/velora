@@ -11,7 +11,7 @@ import { Avatar } from '../components/brand';
 import { InstallSetting } from '../components/InstallApp';
 import { PageHeader } from '../components/Layout';
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
-import { Badge, Button, Card, Field, Input, Row, Segmented, Select, SimBadge, Toggle } from '../components/ui/primitives';
+import { Badge, Button, Card, Field, Input, Row, Segmented, Select, Toggle } from '../components/ui/primitives';
 
 function SettingRow({ title, description, children }: { title: string; description?: ReactNode; children: ReactNode }) {
   return (
@@ -76,7 +76,7 @@ function ProfileEditor({ onClose }: { onClose: () => void }) {
     onClose();
   };
   return (
-    <Modal open onClose={onClose} title="Informations personnelles" subtitle="Données fictives, stockées uniquement dans ce navigateur." footer={<Button full size="lg" onClick={save}>Enregistrer</Button>}>
+    <Modal open onClose={onClose} title="Informations personnelles" subtitle="Stockées uniquement sur cet appareil." footer={<Button full size="lg" onClick={save}>Enregistrer</Button>}>
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Prénom" htmlFor="pf">
@@ -86,7 +86,7 @@ function ProfileEditor({ onClose }: { onClose: () => void }) {
             <Input id="pl" value={form.lastName} maxLength={30} onChange={set('lastName')} />
           </Field>
         </div>
-        <Field label="Email fictif" htmlFor="pe" error={error}>
+        <Field label="Email" htmlFor="pe" error={error}>
           <Input id="pe" type="email" value={form.email} onChange={set('email')} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -97,7 +97,7 @@ function ProfileEditor({ onClose }: { onClose: () => void }) {
             <Input id="pc" value={form.city} maxLength={40} onChange={set('city')} />
           </Field>
         </div>
-        <Field label="Téléphone fictif" htmlFor="pp">
+        <Field label="Téléphone" htmlFor="pp">
           <Input id="pp" value={form.phone} maxLength={20} onChange={set('phone')} />
         </Field>
       </div>
@@ -133,9 +133,9 @@ export function ProfilePage() {
 
   const exportData = (mode: 'file' | 'copy') => {
     const { run: _r, updateProfile: _u, updateSettings: _s, markNotificationRead: _m, markAllRead: _a, clearNotifications: _c, reset: _x, ...data } = useBank.getState();
-    const json = JSON.stringify({ notice: 'Export de simulation Velora — données fictives, sans valeur bancaire.', ...data }, null, 2);
+    const json = JSON.stringify({ notice: 'Export de démonstration Velora — données fictives.', ...data }, null, 2);
     if (mode === 'copy') {
-      void copyText(json).then((ok) => toast(ok ? { tone: 'success', title: 'Données copiées', body: 'Le JSON de la simulation est dans le presse-papiers.' } : { tone: 'error', title: 'Copie impossible' }));
+      void copyText(json).then((ok) => toast(ok ? { tone: 'success', title: 'Données copiées', body: 'Le JSON est dans le presse-papiers.' } : { tone: 'error', title: 'Copie impossible' }));
       return;
     }
     const blob = new Blob([json], { type: 'application/json' });
@@ -164,8 +164,7 @@ export function ProfilePage() {
               <div className="mt-3 text-[20px] font-semibold tracking-[-0.025em]">{fullName}</div>
               <div className="text-[13.5px] text-ink-3">{profile.email}</div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <Badge tone="accent">Velora Premium · démo</Badge>
-                <SimBadge />
+                <Badge tone="accent">Velora Premium</Badge>
               </div>
               <div className="mt-4 divide-y divide-line border-t border-line">
                 <Row label="Date de naissance">{profile.birthDate ? new Date(profile.birthDate + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</Row>
@@ -189,9 +188,9 @@ export function ProfilePage() {
           </Card>
           <Card className="p-4 text-[12.5px] leading-relaxed text-ink-3">
             <div className="mb-1.5 flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-              <ShieldCheck className="size-4 text-positive" /> À propos de cette simulation
+              <ShieldCheck className="size-4 text-positive" /> À propos de Velora
             </div>
-            Velora est une banque fictive de démonstration. Aucun argent réel n’est envoyé ou reçu, aucun compte réel n’est créé, et les IBAN, BIC et numéros de carte affichés sont volontairement invalides. Les données restent stockées localement dans votre navigateur.
+            Velora est une application de démonstration : les soldes et opérations ne correspondent à aucun compte réel et les coordonnées affichées ne sont pas utilisables. Les données restent sur cet appareil.
           </Card>
         </div>
 
@@ -227,7 +226,7 @@ export function ProfilePage() {
                 </option>
               </Select>
             </SettingRow>
-            <SettingRow title="Devise d’affichage" description="Conversion à taux fictifs et fixes">
+            <SettingRow title="Devise d’affichage" description="Conversion à taux indicatifs">
               <Select aria-label="Devise" value={settings.currency} onChange={(e) => setS({ currency: e.target.value as CurrencyCode })} className="h-9 w-[170px] text-[13.5px]">
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -241,9 +240,9 @@ export function ProfilePage() {
           <Section icon={Bell} title="Notifications">
             {(
               [
-                ['deposit', 'Dépôts et retraits', 'Confirmation des opérations fictives'],
+                ['deposit', 'Dépôts et retraits', 'Confirmation de chaque opération'],
                 ['transfer', 'Virements et demandes', 'Virements envoyés, reçus et demandes'],
-                ['spending', 'Dépenses par carte', 'Chaque paiement simulé'],
+                ['spending', 'Dépenses par carte', 'Chaque paiement'],
                 ['budget', 'Alertes de budget', 'À 80 % et 100 % des plafonds'],
                 ['card', 'Sécurité des cartes', 'Gel, activation, création'],
               ] as const
@@ -263,7 +262,7 @@ export function ProfilePage() {
             </SettingRow>
           </Section>
 
-          <Section icon={Wallet} title="Comptes et règles de simulation">
+          <Section icon={Wallet} title="Comptes et découvert">
             <button type="button" onClick={() => navigate('/comptes')} className="flex w-full items-center justify-between py-3.5 text-left">
               <div>
                 <div className="text-[14px] font-medium">Gérer les comptes</div>
@@ -271,7 +270,7 @@ export function ProfilePage() {
               </div>
               <ChevronRight className="size-4 text-ink-3" />
             </button>
-            <SettingRow title="Autoriser le découvert simulé" description="Sinon, aucune opération ne peut rendre un solde négatif">
+            <SettingRow title="Autoriser le découvert" description="Sinon, aucune opération ne peut rendre un solde négatif">
               <Toggle label="Autoriser le découvert" checked={settings.allowOverdraft} onChange={(v) => setS({ allowOverdraft: v })} />
             </SettingRow>
             <div className={cn('flex items-center justify-between gap-4 py-3.5 transition-opacity', !settings.allowOverdraft && 'pointer-events-none opacity-40')}>
@@ -298,8 +297,8 @@ export function ProfilePage() {
             </div>
           </Section>
 
-          <Section icon={Database} title="Données de la simulation">
-            <SettingRow title="Exporter la simulation" description="Fichier JSON de vos données fictives">
+          <Section icon={Database} title="Données">
+            <SettingRow title="Exporter mes données" description="Fichier JSON">
               <div className="flex gap-1.5">
                 <Button size="sm" variant="secondary" icon={<Download className="size-3.5" />} onClick={() => exportData('file')}>
                   Fichier
@@ -309,7 +308,7 @@ export function ProfilePage() {
                 </Button>
               </div>
             </SettingRow>
-            <SettingRow title="Restaurer les données initiales" description="Remet le compte de démonstration à 4 850,75 € et efface vos modifications">
+            <SettingRow title="Restaurer les données initiales" description="Remet les données de départ et efface vos modifications">
               <Button size="sm" variant="danger" icon={<RotateCcw className="size-3.5" />} onClick={() => setModal('reset')}>
                 Réinitialiser
               </Button>
@@ -323,13 +322,13 @@ export function ProfilePage() {
         open={modal === 'reset'}
         onClose={() => setModal(null)}
         danger
-        title="Réinitialiser la simulation ?"
+        title="Tout réinitialiser ?"
         confirmLabel="Tout réinitialiser"
-        body="Comptes, cartes, bénéficiaires, opérations, budget et profil seront remplacés par les données de démonstration d’origine. Cette action est irréversible."
+        body="Comptes, cartes, bénéficiaires, opérations, budget et profil seront remplacés par les données de départ. Cette action est irréversible."
         onConfirm={() => {
           reset();
           setOverdraft('300');
-          toast({ tone: 'success', title: 'Simulation réinitialisée', body: 'Les données initiales ont été restaurées.' });
+          toast({ tone: 'success', title: 'Données réinitialisées' });
           navigate('/');
         }}
       />

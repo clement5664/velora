@@ -95,11 +95,11 @@ function buildState(now: Date, salaryDelta: Cents): { state: BankState; salaries
   };
 
   const beneficiaries: Beneficiary[] = [
-    { id: 'ben_lea', name: 'Léa Marchand', bank: 'Banque fictive Horizon', iban: demoIban(rnd), email: 'lea.marchand@exemple.demo', color: '#C2499B', createdAt: start.toISOString(), favorite: true },
-    { id: 'ben_hugo', name: 'Hugo Bernard', bank: 'Banque fictive Azur', iban: demoIban(rnd), color: '#3A7BE0', createdAt: start.toISOString(), favorite: true },
-    { id: 'ben_ines', name: 'Inès Lambert', bank: 'Velora (simulation)', iban: demoIban(rnd), email: 'ines.l@exemple.demo', color: '#0E9F8E', createdAt: start.toISOString() },
-    { id: 'ben_coloc', name: 'Colocation Rue Verte', bank: 'Banque fictive Nord', iban: demoIban(rnd), color: '#E0803A', createdAt: start.toISOString() },
-    { id: 'ben_sam', name: 'Samuel Okafor', bank: 'Banque fictive Delta', iban: demoIban(rnd), color: '#6B5BD2', createdAt: start.toISOString() },
+    { id: 'ben_lea', name: 'Léa Marchand', bank: 'Banque Horizon', iban: demoIban(rnd), email: 'lea.marchand@exemple.demo', color: '#C2499B', createdAt: start.toISOString(), favorite: true },
+    { id: 'ben_hugo', name: 'Hugo Bernard', bank: 'Banque Azur', iban: demoIban(rnd), color: '#3A7BE0', createdAt: start.toISOString(), favorite: true },
+    { id: 'ben_ines', name: 'Inès Lambert', bank: 'Velora', iban: demoIban(rnd), email: 'ines.l@exemple.demo', color: '#0E9F8E', createdAt: start.toISOString() },
+    { id: 'ben_coloc', name: 'Colocation Rue Verte', bank: 'Banque du Nord', iban: demoIban(rnd), color: '#E0803A', createdAt: start.toISOString() },
+    { id: 'ben_sam', name: 'Samuel Okafor', bank: 'Banque Delta', iban: demoIban(rnd), color: '#6B5BD2', createdAt: start.toISOString() },
   ];
 
   const cards: Card[] = [
@@ -151,7 +151,7 @@ function buildState(now: Date, salaryDelta: Cents): { state: BankState; salaries
     add('acc_main', tDate, -25_00, 'transfer_out', 'transfers', 'Voyage à Lisbonne', 'Virement vers Voyage à Lisbonne', { groupId: `grp_t_${i}` });
     add('acc_travel', tDate, 25_00, 'transfer_in', 'transfers', 'Compte courant', 'Virement depuis Compte courant', { groupId: `grp_t_${i}` });
 
-    if (m % 3 === 2) add('acc_savings', atDay(y, m, 28, 2), between(4, 9), 'income', 'income', 'Velora', 'Intérêts simulés');
+    if (m % 3 === 2) add('acc_savings', atDay(y, m, 28, 2), between(4, 9), 'income', 'income', 'Velora', 'Intérêts créditeurs');
     if (rnd() < 0.45) {
       const b = beneficiaries[Math.floor(rnd() * beneficiaries.length)];
       add('acc_main', atDay(y, m, 10 + Math.floor(rnd() * 15), 19), -between(15, 120), 'transfer_out', 'transfers', b.name, `Virement à ${b.name}`, { beneficiaryId: b.id });
@@ -195,9 +195,9 @@ function buildState(now: Date, salaryDelta: Cents): { state: BankState; salaries
   txs.sort((a, b) => a.date.localeCompare(b.date));
 
   const notifications: AppNotification[] = [
-    { id: 'ntf_welcome', kind: 'system', title: 'Bienvenue sur Velora', body: 'Cette application est une simulation : tout l’argent affiché est fictif. Explorez librement.', date: now.toISOString(), read: false },
+    { id: 'ntf_welcome', kind: 'system', title: 'Bienvenue sur Velora', body: 'Votre espace est prêt. Retrouvez ici vos comptes, cartes et virements.', date: now.toISOString(), read: false },
     { id: 'ntf_pending', kind: 'spending', title: 'Nouvelle transaction', body: '23,80 € chez Komorebi Ramen — en attente de validation.', date: recent(3).toISOString(), read: false, link: '/historique' },
-    { id: 'ntf_salary', kind: 'deposit', title: 'Salaire reçu', body: 'Votre salaire fictif de Studio Halden a été crédité.', date: atDay(now.getFullYear(), now.getMonth(), 1, 7, 30).toISOString(), read: true, link: '/historique' },
+    { id: 'ntf_salary', kind: 'deposit', title: 'Salaire reçu', body: 'Votre salaire de Studio Halden a été crédité.', date: atDay(now.getFullYear(), now.getMonth(), 1, 7, 30).toISOString(), read: true, link: '/historique' },
   ];
 
   const state: BankState = {

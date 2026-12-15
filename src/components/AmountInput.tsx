@@ -53,7 +53,7 @@ export function AmountInput({
         <span className={cn('font-semibold tracking-[-0.03em] text-ink-3', size === 'text-[54px]' ? 'text-[34px]' : 'text-[28px]')}>€</span>
       </motion.div>
       <div className="mt-1 min-h-[20px] text-center text-[12.5px]">
-        {error ? <span className="text-negative">{error}</span> : currency !== 'EUR' && cents ? <span className="text-ink-3">≈ {formatMoney(cents, currency)} (taux fictif)</span> : null}
+        {error ? <span className="text-negative">{error}</span> : currency !== 'EUR' && cents ? <span className="text-ink-3">≈ {formatMoney(cents, currency)} (taux indicatif)</span> : null}
       </div>
       {quick && (
         <div className="mt-3 flex flex-wrap justify-center gap-2">

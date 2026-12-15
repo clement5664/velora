@@ -72,7 +72,7 @@ export function TransferFlow({ fromId, to, amount, onClose }: { fromId?: string;
   const saveBen = () => {
     const r = run((s) => E.saveBeneficiary(s, { ...newBen, color: ACCOUNT_COLORS[s.beneficiaries.length % ACCOUNT_COLORS.length] }));
     if (!r.ok) return setBenError(r.error);
-    toast({ tone: 'success', title: 'Bénéficiaire ajouté', body: `${newBen.name.trim()} a été ajouté à vos bénéficiaires fictifs.` });
+    toast({ tone: 'success', title: 'Bénéficiaire ajouté', body: `${newBen.name.trim()} a été ajouté à vos bénéficiaires.` });
     pick({ kind: 'beneficiary', id: r.info!.beneficiaryId as string });
   };
 
@@ -119,7 +119,7 @@ export function TransferFlow({ fromId, to, amount, onClose }: { fromId?: string;
       case 'review':
         return (
           <Button full size="lg" variant="accent" onClick={confirm}>
-            Confirmer le virement simulé
+            Confirmer le virement
           </Button>
         );
       case 'done':
@@ -153,7 +153,7 @@ export function TransferFlow({ fromId, to, amount, onClose }: { fromId?: string;
       locked={step === 'processing'}
       bare={step === 'processing' || step === 'done'}
       title={titles[step]}
-      subtitle={idx >= 0 ? `Étape ${idx + 1} sur 4 · virement simulé` : undefined}
+      subtitle={idx >= 0 ? `Étape ${idx + 1} sur 4 ` : undefined}
       onBack={back[step] && !(step === 'amount' && to && !target) ? () => setStep(back[step]!) : undefined}
       footer={footer}
     >
@@ -227,14 +227,14 @@ export function TransferFlow({ fromId, to, amount, onClose }: { fromId?: string;
                 placeholder="Ex. Jeanne Morel"
               />
             </Field>
-            <Field label="Banque (fictive)" htmlFor="bb">
-              <Input id="bb" value={newBen.bank} onChange={(e) => setNewBen({ ...newBen, bank: e.target.value })} placeholder="Banque fictive" maxLength={40} />
+            <Field label="Banque" htmlFor="bb">
+              <Input id="bb" value={newBen.bank} onChange={(e) => setNewBen({ ...newBen, bank: e.target.value })} placeholder="Nom de la banque" maxLength={40} />
             </Field>
             <Field label="Email (facultatif)" htmlFor="be">
               <Input id="be" type="email" value={newBen.email} onChange={(e) => setNewBen({ ...newBen, email: e.target.value })} placeholder="nom@exemple.demo" />
             </Field>
             <p className="rounded-xl bg-surface-2 p-3 text-[12.5px] leading-relaxed text-ink-3">
-              Un IBAN de démonstration, volontairement invalide, sera généré automatiquement. Aucun virement réel ne peut être émis.
+              Les coordonnées du bénéficiaire sont générées automatiquement.
             </p>
           </motion.div>
         )}
@@ -308,12 +308,12 @@ export function TransferFlow({ fromId, to, amount, onClose }: { fromId?: string;
             </div>
             <div className="mt-3 divide-y divide-line rounded-2xl border border-line px-4">
               <Row label="Motif">{note.trim() || <span className="text-ink-3">—</span>}</Row>
-              <Row label="Type">{recipient.internal ? 'Virement interne' : 'Virement externe simulé'}</Row>
-              <Row label="Délai">Instantané (simulation)</Row>
+              <Row label="Type">{recipient.internal ? 'Virement interne' : 'Virement SEPA'}</Row>
+              <Row label="Délai">Instantané</Row>
               <Row label="Frais">0,00 €</Row>
             </div>
             <p className="mt-4 text-center text-[12.5px] leading-relaxed text-ink-3">
-              {recipient.internal ? 'Le compte destinataire sera crédité immédiatement.' : 'Aucun argent réel ne sera envoyé : seul votre solde fictif est débité.'}
+              {recipient.internal ? 'Le compte destinataire sera crédité immédiatement.' : 'Le montant sera débité immédiatement de votre compte.'}
             </p>
           </motion.div>
         )}
@@ -321,7 +321,7 @@ export function TransferFlow({ fromId, to, amount, onClose }: { fromId?: string;
         {step === 'processing' && (
           <motion.div key="proc" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center py-16">
             <div className="size-12 animate-spin rounded-full border-[3px] border-surface-3 border-t-accent" />
-            <p className="mt-5 text-[14px] font-medium">Envoi du virement simulé…</p>
+            <p className="mt-5 text-[14px] font-medium">Envoi du virement…</p>
             <p className="mt-1 text-[12.5px] text-ink-3">Vérification du solde et enregistrement</p>
           </motion.div>
         )}
@@ -341,7 +341,6 @@ export function TransferFlow({ fromId, to, amount, onClose }: { fromId?: string;
                 <Money cents={balanceOf(state, from)} />
               </Row>
             </div>
-            <p className="mt-3 text-[11.5px] text-ink-3">Confirmation de simulation — sans valeur bancaire.</p>
           </motion.div>
         )}
       </AnimatePresence>

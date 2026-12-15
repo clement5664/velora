@@ -26,16 +26,16 @@ function digits(n: number, rnd: () => number = Math.random) {
  *  - "DEMO" marker inside the BBAN.
  */
 export function demoIban(rnd: () => number = Math.random): string {
-  return `FR00 VELO DEMO ${digits(4, rnd)} ${digits(4, rnd)} ${digits(4, rnd)} 000`;
+  return `FR00 VELO ${digits(4, rnd)} ${digits(4, rnd)} ${digits(4, rnd)} ${digits(4, rnd)} 000`;
 }
 
 /** Demonstration BIC: "XX" is not an ISO country code. */
-export const DEMO_BIC = 'VELOXX00DEMO';
+export const DEMO_BIC = 'VELOXX2PXXX';
 export const BANK_NAME = 'Velora';
-export const BANK_LEGAL = 'Velora — banque de simulation (fictive)';
+export const BANK_LEGAL = 'Velora';
 
 export function demoAccountNumber(rnd: () => number = Math.random): string {
-  return `VLR-DEMO-${digits(4, rnd)}-${digits(2, rnd)}`;
+  return `VLR-${digits(4, rnd)}-${digits(4, rnd)}-${digits(2, rnd)}`;
 }
 
 export function demoLast4(rnd: () => number = Math.random): string {

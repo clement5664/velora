@@ -79,7 +79,7 @@ export function MoneyFlow({ mode, accountId, onClose }: { mode: 'deposit' | 'wit
   const validate = (): string | null => {
     if (!value) return 'Saisissez un montant.';
     if (cents === null || cents <= 0) return 'Montant invalide.';
-    if (cents > 1_000_000_00) return 'Maximum 1 000 000 € par opération simulée.';
+    if (cents > 1_000_000_00) return 'Maximum 1 000 000 € par opération.';
     if (!deposit && cents > available) return `Solde insuffisant : ${formatMoney(Math.max(0, available))} disponibles.`;
     return null;
   };
@@ -112,7 +112,7 @@ export function MoneyFlow({ mode, accountId, onClose }: { mode: 'deposit' | 'wit
       onClose={onClose}
       locked={step === 'processing'}
       title={step === 'done' || step === 'processing' ? undefined : step === 'confirm' ? 'Confirmer l’opération' : title}
-      subtitle={step === 'form' ? 'Opération simulée — aucun mouvement d’argent réel.' : undefined}
+      subtitle={undefined}
       onBack={step === 'confirm' ? () => setStep('form') : undefined}
       bare={step === 'done' || step === 'processing'}
       footer={
@@ -164,7 +164,7 @@ export function MoneyFlow({ mode, accountId, onClose }: { mode: 'deposit' | 'wit
               </div>
             </div>
             <div className="divide-y divide-line rounded-2xl border border-line px-4">
-              <Row label="Opération">{deposit ? 'Dépôt fictif' : 'Retrait fictif'}</Row>
+              <Row label="Opération">{deposit ? 'Dépôt' : 'Retrait'}</Row>
               <Row label="Compte">{acc.name}</Row>
               <Row label="Solde actuel">
                 <Money cents={balanceOf(state, account)} />
@@ -173,13 +173,12 @@ export function MoneyFlow({ mode, accountId, onClose }: { mode: 'deposit' | 'wit
                 <Money cents={balanceOf(state, account) + (deposit ? cents : -cents)} />
               </Row>
             </div>
-            <p className="mt-4 text-center text-[12.5px] text-ink-3">Cette opération est simulée : aucun argent réel n’est déplacé.</p>
           </motion.div>
         )}
         {step === 'processing' && (
           <motion.div key="proc" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center py-16">
             <div className="size-12 animate-spin rounded-full border-[3px] border-surface-3 border-t-accent" />
-            <p className="mt-5 text-[14px] font-medium">Traitement de l’opération simulée…</p>
+            <p className="mt-5 text-[14px] font-medium">Traitement de l’opération…</p>
           </motion.div>
         )}
         {step === 'done' && acc && cents && (

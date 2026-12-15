@@ -118,7 +118,7 @@ function AccountForm({ mode, accountId, onClose }: { mode: 'create' | 'edit'; ac
           <ColorPicker value={color} onChange={setColor} />
         </Field>
         {mode === 'create' && (
-          <Field label="Dépôt initial fictif (facultatif)" htmlFor="acc-init">
+          <Field label="Dépôt initial (facultatif)" htmlFor="acc-init">
             <Input id="acc-init" inputMode="decimal" value={initial} onChange={(e) => setInitial(sanitizeAmount(e.target.value))} placeholder="0" trailing={<span className="pr-2 text-ink-3">€</span>} />
           </Field>
         )}
@@ -151,11 +151,11 @@ export function AccountsPage() {
         <motion.div variants={fadeUp}>
           <Card className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <div className="text-[13.5px] font-medium text-ink-3">Patrimoine total fictif</div>
+              <div className="text-[13.5px] font-medium text-ink-3">Patrimoine total</div>
               <BigMoney cents={total} className="mt-1.5 text-[38px] leading-none font-semibold tracking-[-0.04em]" decimalsClass="text-[0.55em] text-ink-3 font-medium" />
             </div>
             <div className="flex items-end gap-3">
-              <Field label="Devise d’affichage" htmlFor="cur" hint="Taux de conversion fictifs et fixes.">
+              <Field label="Devise d’affichage" htmlFor="cur" hint="Taux de conversion indicatifs.">
                 <Select id="cur" value={state.settings.currency} onChange={(e) => update({ currency: e.target.value as CurrencyCode })} className="min-w-[180px]">
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -232,7 +232,7 @@ function SetBalanceModal({ accountId, onClose }: { accountId: string; onClose: (
     onClose();
   };
   return (
-    <Modal open onClose={onClose} title="Modifier le solde fictif" subtitle="La différence est enregistrée comme un ajustement, pour garder un historique cohérent." footer={<Button full size="lg" onClick={submit}>Appliquer</Button>}>
+    <Modal open onClose={onClose} title="Modifier le solde" subtitle="La différence est enregistrée comme un ajustement, pour garder un historique cohérent." footer={<Button full size="lg" onClick={submit}>Appliquer</Button>}>
       <Field label="Nouveau solde" htmlFor="nb" error={error}>
         <Input
           id="nb"
@@ -251,7 +251,7 @@ function SetBalanceModal({ accountId, onClose }: { accountId: string; onClose: (
       {allowOverdraft && (
         <label className="mt-3 flex items-center gap-2 text-[13.5px] text-ink-2">
           <input type="checkbox" checked={negative} onChange={(e) => setNegative(e.target.checked)} className="size-4 accent-[var(--accent)]" />
-          Solde négatif (découvert simulé)
+          Solde négatif (découvert)
         </label>
       )}
     </Modal>
@@ -329,7 +329,7 @@ export function AccountDetailPage() {
           <Card className="p-4 sm:p-5">
             <SectionTitle title="Historique du compte" subtitle={`${txs.length} opérations`} action={<TextLink onClick={() => navigate(`/historique?account=${acc.id}`)}>Filtrer</TextLink>} />
             {txs.length === 0 ? (
-              <EmptyState icon={<Landmark className="size-6" />} title="Aucune opération" body="Ajoutez de l’argent fictif ou effectuez un virement vers ce compte." />
+              <EmptyState icon={<Landmark className="size-6" />} title="Aucune opération" body="Ajoutez de l’argent ou effectuez un virement vers ce compte." />
             ) : (
               <>
                 <GroupedTxList txs={txs.slice(0, limit)} />
@@ -347,7 +347,7 @@ export function AccountDetailPage() {
 
         <div className="space-y-6">
           <Card className="p-4 sm:p-5">
-            <SectionTitle title="Coordonnées de démonstration" subtitle="Volontairement invalides" />
+            <SectionTitle title="Coordonnées bancaires" />
             <div className="divide-y divide-line">
               <Row label="Titulaire">{holder}</Row>
               <Row label="Banque">{BANK_LEGAL}</Row>
@@ -370,7 +370,7 @@ export function AccountDetailPage() {
           <Card className="p-2">
             {[
               { icon: Pencil, label: 'Renommer et personnaliser', onClick: () => setModal('edit') },
-              { icon: SlidersHorizontal, label: 'Modifier le solde fictif', onClick: () => setModal('balance') },
+              { icon: SlidersHorizontal, label: 'Modifier le solde', onClick: () => setModal('balance') },
               {
                 icon: Star,
                 label: isPrimary ? 'Compte principal' : 'Définir comme compte principal',

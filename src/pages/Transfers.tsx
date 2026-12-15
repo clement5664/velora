@@ -36,7 +36,7 @@ function BeneficiaryForm({ ben, onClose }: { ben?: Beneficiary; onClose: () => v
       open
       onClose={onClose}
       title={ben ? 'Modifier le bénéficiaire' : 'Nouveau bénéficiaire'}
-      subtitle="Contact fictif — aucun virement réel ne peut lui être envoyé."
+      
       footer={
         <Button full size="lg" onClick={submit} disabled={name.trim().length < 2}>
           Enregistrer
@@ -59,8 +59,8 @@ function BeneficiaryForm({ ben, onClose }: { ben?: Beneficiary; onClose: () => v
             }}
           />
         </Field>
-        <Field label="Banque (fictive)" htmlFor="bb2">
-          <Input id="bb2" value={bank} maxLength={40} onChange={(e) => setBank(e.target.value)} placeholder="Banque fictive" />
+        <Field label="Banque" htmlFor="bb2">
+          <Input id="bb2" value={bank} maxLength={40} onChange={(e) => setBank(e.target.value)} placeholder="Nom de la banque" />
         </Field>
         <Field label="Email (facultatif)" htmlFor="be2">
           <Input id="be2" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nom@exemple.demo" />
@@ -70,7 +70,7 @@ function BeneficiaryForm({ ben, onClose }: { ben?: Beneficiary; onClose: () => v
         </Field>
         {ben && (
           <div className="rounded-xl bg-surface-2 p-3 text-[12.5px] text-ink-3">
-            IBAN de démonstration : <span className="font-mono">{ben.iban}</span>
+            IBAN : <span className="font-mono">{ben.iban}</span>
           </div>
         )}
       </div>
@@ -118,7 +118,7 @@ function BeneficiaryDetail({ ben, onClose, onEdit }: { ben: Beneficiary; onClose
         </Button>
       </div>
       <div className="mt-5 divide-y divide-line rounded-2xl border border-line px-4">
-        <Row label="IBAN (démo)">
+        <Row label="IBAN">
           <span className="font-mono text-[12px]">{ben.iban}</span>
         </Row>
         {ben.email && <Row label="Email">{ben.email}</Row>}
@@ -167,7 +167,7 @@ export function TransfersPage() {
 
   return (
     <div>
-      <PageHeader title="Virements" subtitle="Simulés, instantanés et gratuits" />
+      <PageHeader title="Virements" subtitle="Instantanés et gratuits" />
       <motion.div initial="initial" animate="animate" variants={{ animate: { transition: { staggerChildren: 0.05 } } }} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           <motion.div variants={fadeUp}>
@@ -175,8 +175,8 @@ export function TransfersPage() {
               <div className="pointer-events-none absolute -bottom-40 -left-20 size-[360px] rounded-full bg-[radial-gradient(closest-side,var(--accent),transparent)] opacity-[0.08]" />
               <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-[19px] font-semibold tracking-[-0.02em]">Envoyer de l’argent fictif</h2>
-                  <p className="mt-1 max-w-md text-[13.5px] text-ink-3">Entre vos comptes ou vers un bénéficiaire fictif. Aucun virement réel n’est émis.</p>
+                  <h2 className="text-[19px] font-semibold tracking-[-0.02em]">Envoyer de l’argent</h2>
+                  <p className="mt-1 max-w-md text-[13.5px] text-ink-3">Entre vos comptes ou vers un bénéficiaire, instantanément et sans frais.</p>
                 </div>
                 <div className="flex gap-2">
                   <Button variant="accent" size="lg" icon={<Send className="size-[17px]" />} onClick={() => open({ type: 'transfer' })}>
@@ -215,7 +215,7 @@ export function TransfersPage() {
             <Card className="p-4 sm:p-5">
               <SectionTitle
                 title="Bénéficiaires"
-                subtitle={`${state.beneficiaries.length} contact${state.beneficiaries.length > 1 ? 's' : ''} fictif${state.beneficiaries.length > 1 ? 's' : ''}`}
+                subtitle={`${state.beneficiaries.length} contact${state.beneficiaries.length > 1 ? 's' : ''}`}
                 action={
                   <Button size="sm" variant="secondary" icon={<Plus className="size-3.5" />} onClick={() => setModal({ type: 'new' })}>
                     Ajouter
@@ -224,7 +224,7 @@ export function TransfersPage() {
               />
               {state.beneficiaries.length > 3 && <Input className="mb-2" leading={<Search className="size-4" />} placeholder="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />}
               {state.beneficiaries.length === 0 ? (
-                <EmptyState icon={<Users className="size-6" />} title="Aucun bénéficiaire" body="Ajoutez un contact fictif pour lui envoyer des virements simulés." />
+                <EmptyState icon={<Users className="size-6" />} title="Aucun bénéficiaire" body="Ajoutez un contact pour lui envoyer de l’argent." />
               ) : bens.length === 0 ? (
                 <p className="py-8 text-center text-[13.5px] text-ink-3">Aucun résultat.</p>
               ) : (
@@ -254,8 +254,8 @@ export function TransfersPage() {
         <div className="space-y-6">
           <motion.div variants={fadeUp}>
             <Card className="p-4 sm:p-5">
-              <SectionTitle title="Demandes d’argent" subtitle="Simulées : personne n’est réellement sollicité" action={<Button size="sm" variant="secondary" onClick={() => open({ type: 'request' })}>Nouvelle</Button>} />
-              {openReqs.length === 0 && pastReqs.length === 0 && <EmptyState icon={<HandCoins className="size-6" />} title="Aucune demande" body="Demandez de l’argent fictif à un proche, puis simulez son règlement." />}
+              <SectionTitle title="Demandes d’argent" subtitle="En attente de règlement" action={<Button size="sm" variant="secondary" onClick={() => open({ type: 'request' })}>Nouvelle</Button>} />
+              {openReqs.length === 0 && pastReqs.length === 0 && <EmptyState icon={<HandCoins className="size-6" />} title="Aucune demande" body="Demandez de l’argent à un proche et suivez son règlement ici." />}
               <div className="space-y-2">
                 {openReqs.map((r) => (
                   <div key={r.id} className="rounded-2xl border border-line p-3">
@@ -273,10 +273,10 @@ export function TransfersPage() {
                         className="flex-1"
                         onClick={() => {
                           const res = run((s) => E.settleRequest(s, r.id));
-                          toast(res.ok ? { tone: 'success', title: 'Demande réglée', body: `${formatMoney(r.amount)} reçus de ${r.from} (simulation).` } : { tone: 'error', title: 'Erreur', body: res.error });
+                          toast(res.ok ? { tone: 'success', title: 'Demande réglée', body: `${formatMoney(r.amount)} reçus de ${r.from}.` } : { tone: 'error', title: 'Erreur', body: res.error });
                         }}
                       >
-                        Simuler le paiement
+                        Marquer comme payée
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => run((s) => E.cancelRequest(s, r.id))}>
                         Annuler

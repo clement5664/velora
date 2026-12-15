@@ -163,7 +163,7 @@ export function StatsPage() {
 
   return (
     <div>
-      <PageHeader title="Statistiques" subtitle="Calculées à partir de vos opérations simulées" />
+      <PageHeader title="Statistiques" subtitle="Calculées à partir de vos opérations" />
       <motion.div initial="initial" animate="animate" variants={{ animate: { transition: { staggerChildren: 0.05 } } }} className="space-y-6">
         {/* Month navigator + KPIs */}
         <motion.div variants={fadeUp} className="flex items-center justify-between gap-3">
@@ -246,7 +246,7 @@ export function StatsPage() {
               <Card className="p-4 sm:p-5">
                 <div className="mb-4 flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-[15px] font-semibold">Évolution du patrimoine fictif</h2>
+                    <h2 className="text-[15px] font-semibold">Évolution du patrimoine</h2>
                     <p className="mt-0.5 text-[13px] text-ink-3">Tous comptes, sur 12 mois</p>
                   </div>
                   <Money cents={worthDiff} sign className={cn('text-[14px] font-semibold', worthDiff >= 0 ? 'text-positive' : 'text-negative')} />

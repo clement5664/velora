@@ -23,7 +23,7 @@ function usePageTitle(pathname: string) {
       ['/profil', 'Profil'],
     ];
     const t = map.find(([p]) => pathname.startsWith(p))?.[1] ?? 'Accueil';
-    document.title = `${t} · Velora — simulation`;
+    document.title = `${t} · Velora`;
     window.scrollTo({ top: 0 });
   }, [pathname]);
 }

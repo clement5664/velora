@@ -85,7 +85,7 @@ export function cardSpentThisMonth(state: BankState, cardId: string, now = new D
 
 function validateAmount(amount: Cents): string | null {
   if (!Number.isSafeInteger(amount) || amount <= 0) return 'Le montant doit être supérieur à 0 €.';
-  if (amount > MAX_OPERATION) return `Le montant maximum par opération simulée est de ${formatMoney(MAX_OPERATION)}.`;
+  if (amount > MAX_OPERATION) return `Le montant maximum par opération est de ${formatMoney(MAX_OPERATION)}.`;
   return null;
 }
 
@@ -122,8 +122,8 @@ function insufficient(state: BankState, accountId: string, amount: Cents): strin
   if (amount > available) {
     const od = state.settings.allowOverdraft;
     return od
-      ? `Solde insuffisant : ${formatMoney(Math.max(0, available))} disponibles, découvert simulé inclus.`
-      : `Solde insuffisant : ${formatMoney(Math.max(0, balanceOf(state, accountId)))} disponibles. Le découvert est désactivé dans les paramètres de simulation.`;
+      ? `Solde insuffisant : ${formatMoney(Math.max(0, available))} disponibles, découvert inclus.`
+      : `Solde insuffisant : ${formatMoney(Math.max(0, balanceOf(state, accountId)))} disponibles. Le découvert n’est pas autorisé sur ce compte.`;
   }
   return null;
 }
@@ -172,15 +172,15 @@ export function deposit(state: BankState, p: { accountId: string; amount: Cents;
       accountId: acc.id,
       type: 'deposit',
       amount: p.amount,
-      description: 'Ajout d’argent fictif',
-      counterparty: p.source || 'Dépôt de simulation',
+      description: 'Ajout d’argent',
+      counterparty: p.source || 'Dépôt',
       category: 'income',
       note: p.note,
     },
     now,
   );
   let next: BankState = { ...state, transactions: [...state.transactions, tx] };
-  next = notify(next, { kind: 'deposit', title: 'Dépôt simulé effectué', body: `${formatMoney(p.amount)} ajoutés sur « ${acc.name} ».`, link: `/historique?tx=${tx.id}` }, now);
+  next = notify(next, { kind: 'deposit', title: 'Dépôt effectué', body: `${formatMoney(p.amount)} ajoutés sur « ${acc.name} ».`, link: `/historique?tx=${tx.id}` }, now);
   return ok(next, { txId: tx.id });
 }
 
@@ -196,15 +196,15 @@ export function withdraw(state: BankState, p: { accountId: string; amount: Cents
       accountId: acc.id,
       type: 'withdrawal',
       amount: -p.amount,
-      description: 'Retrait d’argent fictif',
-      counterparty: 'Retrait de simulation',
+      description: 'Retrait d’argent',
+      counterparty: 'Retrait',
       category: 'other',
       note: p.note,
     },
     now,
   );
   let next: BankState = { ...state, transactions: [...state.transactions, tx] };
-  next = notify(next, { kind: 'withdrawal', title: 'Retrait simulé effectué', body: `${formatMoney(p.amount)} retirés de « ${acc.name} ».`, link: `/historique?tx=${tx.id}` }, now);
+  next = notify(next, { kind: 'withdrawal', title: 'Retrait effectué', body: `${formatMoney(p.amount)} retirés de « ${acc.name} ».`, link: `/historique?tx=${tx.id}` }, now);
   return ok(next, { txId: tx.id });
 }
 
@@ -243,7 +243,7 @@ export function transfer(state: BankState, p: { fromId: string; to: TransferTarg
     now,
   );
   let next: BankState = { ...state, transactions: [...state.transactions, out] };
-  next = notify(next, { kind: 'transfer', title: 'Virement simulé terminé', body: `${formatMoney(p.amount)} envoyés à ${ben.name} (simulation, aucun envoi réel).`, link: `/historique?tx=${out.id}` }, now);
+  next = notify(next, { kind: 'transfer', title: 'Virement envoyé', body: `${formatMoney(p.amount)} envoyés à ${ben.name}.`, link: `/historique?tx=${out.id}` }, now);
   next = checkBudgets(next, now);
   return ok(next, { txId: out.id, reference: out.reference });
 }
@@ -279,12 +279,12 @@ export function setBalance(state: BankState, accountId: string, target: Cents, n
   const acc = getAccount(state, accountId);
   if (!acc) return fail('Compte introuvable.');
   if (!Number.isSafeInteger(target) || Math.abs(target) > MAX_OPERATION * 10) return fail('Montant invalide.');
-  if (target < 0 && !state.settings.allowOverdraft) return fail('Un solde négatif nécessite d’activer le découvert simulé.');
-  if (target < 0 && -target > state.settings.overdraftLimit) return fail('Le solde dépasse le découvert simulé autorisé.');
+  if (target < 0 && !state.settings.allowOverdraft) return fail('Un solde négatif nécessite d’activer le découvert autorisé.');
+  if (target < 0 && -target > state.settings.overdraftLimit) return fail('Le solde dépasse le découvert autorisé.');
   const diff = target - balanceOf(state, accountId);
   if (diff === 0) return fail('Le solde est déjà de ce montant.');
   const tx = makeTx(
-    { accountId, type: 'adjustment', amount: diff, description: 'Ajustement manuel du solde', counterparty: 'Paramètres de simulation', category: 'other' },
+    { accountId, type: 'adjustment', amount: diff, description: 'Ajustement manuel du solde', counterparty: 'Ajustement', category: 'other' },
     now,
   );
   return ok({ ...state, transactions: [...state.transactions, tx] }, { txId: tx.id });
@@ -296,7 +296,7 @@ export function setBalance(state: BankState, accountId: string, target: Cents, n
 
 export function canCancel(state: BankState, tx: Transaction): { ok: boolean; reason?: string } {
   if (tx.status === 'cancelled') return { ok: false, reason: 'Opération déjà annulée.' };
-  if (tx.origin === 'seed' && tx.status !== 'pending') return { ok: false, reason: 'Les opérations de l’historique de démonstration sont verrouillées.' };
+  if (tx.origin === 'seed' && tx.status !== 'pending') return { ok: false, reason: 'Cette opération est comptabilisée et ne peut plus être annulée.' };
   if (tx.type === 'income' && tx.origin === 'seed') return { ok: false, reason: 'Opération verrouillée.' };
   // Removing a credit must not push the account below what is allowed.
   const legs = tx.groupId ? state.transactions.filter((t) => t.groupId === tx.groupId) : [tx];
@@ -342,7 +342,7 @@ export function createAccount(state: BankState, p: { name: string; kind: Account
   const name = p.name.trim();
   if (!name) return fail('Donnez un nom au compte.');
   if (name.length > 32) return fail('Le nom est limité à 32 caractères.');
-  if (state.accounts.filter((a) => !a.archived).length >= 8) return fail('Vous pouvez gérer jusqu’à 8 comptes dans la simulation.');
+  if (state.accounts.filter((a) => !a.archived).length >= 8) return fail('Vous pouvez gérer jusqu’à 8 comptes.');
   const acc: Account = { id: uid('acc'), name, kind: p.kind, color: p.color, createdAt: now.toISOString(), iban: demoIban(), number: demoAccountNumber() };
   let next: BankState = { ...state, accounts: [...state.accounts, acc] };
   if (p.initial && p.initial > 0) {
@@ -387,7 +387,7 @@ export function createCard(state: BankState, p: { label: string; holder: string;
   if (!p.label.trim()) return fail('Donnez un nom à la carte.');
   if (!p.holder.trim()) return fail('Indiquez le nom affiché sur la carte.');
   if (!getAccount(state, p.accountId)) return fail('Compte lié introuvable.');
-  if (state.cards.length >= 6) return fail('Maximum 6 cartes dans la simulation.');
+  if (state.cards.length >= 6) return fail('Maximum 6 cartes.');
   if (!Number.isSafeInteger(p.monthlyLimit) || p.monthlyLimit <= 0) return fail('Le plafond doit être supérieur à 0 €.');
   const exp = new Date(now);
   exp.setFullYear(exp.getFullYear() + 4);
@@ -407,7 +407,7 @@ export function createCard(state: BankState, p: { label: string; holder: string;
     virtual: true,
   };
   let next: BankState = { ...state, cards: [...state.cards, card] };
-  next = notify(next, { kind: 'card', title: 'Carte virtuelle créée', body: `« ${card.label} » est prête pour vos paiements simulés.`, link: `/cartes?card=${card.id}` }, now);
+  next = notify(next, { kind: 'card', title: 'Carte virtuelle créée', body: `« ${card.label} » est prête à l’emploi.`, link: `/cartes?card=${card.id}` }, now);
   return ok(next, { cardId: card.id });
 }
 
@@ -451,7 +451,7 @@ export function saveBeneficiary(state: BankState, p: { id?: string; name: string
     });
   }
   if (state.beneficiaries.some((b) => b.name.toLowerCase() === name.toLowerCase())) return fail('Un bénéficiaire porte déjà ce nom.');
-  const ben: Beneficiary = { id: uid('ben'), name, bank: p.bank?.trim() || 'Banque fictive', email: p.email?.trim() || undefined, iban: demoIban(), color: p.color, createdAt: now.toISOString() };
+  const ben: Beneficiary = { id: uid('ben'), name, bank: p.bank?.trim() || 'Autre banque', email: p.email?.trim() || undefined, iban: demoIban(), color: p.color, createdAt: now.toISOString() };
   return ok({ ...state, beneficiaries: [...state.beneficiaries, ben] }, { beneficiaryId: ben.id });
 }
 
@@ -485,7 +485,7 @@ export function createRequest(state: BankState, p: { accountId: string; from: st
     link: `velora.demo/r/${id.slice(-8)}`,
   };
   let next: BankState = { ...state, requests: [req, ...state.requests] };
-  next = notify(next, { kind: 'request', title: 'Demande d’argent créée', body: `${formatMoney(p.amount)} demandés à ${req.from} (simulation).`, link: '/virements' }, now);
+  next = notify(next, { kind: 'request', title: 'Demande d’argent créée', body: `${formatMoney(p.amount)} demandés à ${req.from}.`, link: '/virements' }, now);
   return ok(next, { requestId: id });
 }
 
@@ -501,7 +501,7 @@ export function settleRequest(state: BankState, id: string, now = new Date()): R
     transactions: [...state.transactions, tx],
     requests: state.requests.map((r) => (r.id === id ? { ...r, status: 'paid' as const } : r)),
   };
-  next = notify(next, { kind: 'request', title: 'Demande réglée', body: `${req.from} vous a envoyé ${formatMoney(req.amount)} (simulation).`, link: `/historique?tx=${tx.id}` }, now);
+  next = notify(next, { kind: 'request', title: 'Demande réglée', body: `${req.from} vous a envoyé ${formatMoney(req.amount)}.`, link: `/historique?tx=${tx.id}` }, now);
   return ok(next, { txId: tx.id });
 }
 

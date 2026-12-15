@@ -14,7 +14,7 @@ import { CategoryDot } from '../components/brand';
 import { BalanceChart } from '../components/Charts';
 import { PageHeader } from '../components/Layout';
 import { TxRow } from '../components/TxList';
-import { BigMoney, Button, Card, Delta, EmptyState, Money, Progress, SectionTitle, Segmented, TextLink } from '../components/ui/primitives';
+import { BigMoney, Button, Card, DemoTag, Delta, EmptyState, Money, Progress, SectionTitle, Segmented, TextLink } from '../components/ui/primitives';
 
 const container = { animate: { transition: { staggerChildren: 0.05 } } };
 export const fadeUp = {
@@ -49,7 +49,12 @@ export function HomePage() {
 
   return (
     <motion.div variants={container} initial="initial" animate="animate">
-      <PageHeader title={`${greeting()}, ${state.profile.firstName}`} subtitle={new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} />
+      <PageHeader title={`${greeting()}, ${state.profile.firstName}`} subtitle={
+          <span className="flex items-center gap-2">
+            {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+            <DemoTag className="lg:hidden" />
+          </span>
+        } />
 
       <InstallBanner />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -122,7 +127,7 @@ export function HomePage() {
           <motion.section variants={fadeUp}>
             <Card className="p-4 sm:p-5">
               <SectionTitle title="Dernières opérations" action={<TextLink onClick={() => navigate('/historique')}>Tout voir</TextLink>} />
-              {recent.length ? recent.map((t) => <TxRow key={t.id} tx={t} showAccount />) : <EmptyState icon={<Landmark className="size-6" />} title="Aucune opération" body="Ajoutez de l’argent fictif pour commencer." />}
+              {recent.length ? recent.map((t) => <TxRow key={t.id} tx={t} showAccount />) : <EmptyState icon={<Landmark className="size-6" />} title="Aucune opération" body="Ajoutez de l’argent pour commencer." />}
             </Card>
           </motion.section>
         </div>

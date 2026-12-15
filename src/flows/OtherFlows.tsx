@@ -46,7 +46,7 @@ export function RequestFlow({ onClose }: { onClose: () => void }) {
       open
       onClose={onClose}
       title={step === 'form' ? 'Demander de l’argent' : undefined}
-      subtitle="Simulation : la demande n’est envoyée à personne."
+      subtitle="Partagez le lien de paiement avec la personne."
       bare={step === 'done'}
       footer={
         step === 'form' ? (
@@ -101,15 +101,15 @@ export function RequestFlow({ onClose }: { onClose: () => void }) {
                   variant="secondary"
                   icon={<Copy className="size-3.5" />}
                   onClick={async () => {
-                    await copyText(`${req.link} (lien de démonstration, non fonctionnel)`);
-                    toast({ tone: 'info', title: 'Lien de démonstration copié', body: 'Ce lien est fictif et ne mène nulle part.' });
+                    await copyText(req.link);
+                    toast({ tone: 'success', title: 'Lien copié' });
                   }}
                 >
                   Copier
                 </Button>
               </div>
               <p className="mt-4 text-[12.5px] leading-relaxed text-ink-3">
-                Retrouvez la demande dans <strong className="font-medium text-ink-2">Virements</strong> : vous pourrez y simuler son règlement.
+                Retrouvez la demande dans <strong className="font-medium text-ink-2">Virements</strong> : vous pourrez y suivre son règlement.
               </p>
             </motion.div>
           )
@@ -153,7 +153,7 @@ export function DetailsSheet({ accountId, onClose }: { accountId?: string; onClo
   const acc = state.accounts.find((a) => a.id === id && !a.archived) ?? state.accounts.find((a) => !a.archived)!;
   const holder = `${state.profile.firstName} ${state.profile.lastName}`;
   return (
-    <Modal open onClose={onClose} title="Coordonnées bancaires" subtitle="Données de démonstration, volontairement invalides.">
+    <Modal open onClose={onClose} title="Coordonnées bancaires" subtitle="Pour recevoir des virements sur ce compte.">
       <div className="space-y-4">
         <Select value={acc.id} onChange={(e) => setId(e.target.value)} aria-label="Compte">
           {state.accounts
@@ -171,9 +171,9 @@ export function DetailsSheet({ accountId, onClose }: { accountId?: string; onClo
         <div className="divide-y divide-line rounded-2xl border border-line px-4">
           <CopyRow label="Titulaire" value={holder} />
           <CopyRow label="Banque" value={BANK_LEGAL} />
-          <CopyRow label="IBAN de démonstration (invalide)" value={acc.iban} mono />
-          <CopyRow label="BIC de démonstration (invalide)" value={DEMO_BIC} mono />
-          <CopyRow label="Identifiant de compte fictif" value={acc.number} mono />
+          <CopyRow label="IBAN" value={acc.iban} mono />
+          <CopyRow label="BIC" value={DEMO_BIC} mono />
+          <CopyRow label="Numéro de compte" value={acc.number} mono />
         </div>
       </div>
     </Modal>
@@ -185,8 +185,8 @@ export function DetailsSheet({ accountId, onClose }: { accountId?: string; onClo
 /* ------------------------------------------------------------------ */
 
 const TYPE_LABEL: Record<string, string> = {
-  deposit: 'Dépôt fictif',
-  withdrawal: 'Retrait fictif',
+  deposit: 'Dépôt',
+  withdrawal: 'Retrait',
   transfer_out: 'Virement émis',
   transfer_in: 'Virement reçu',
   card: 'Paiement par carte',
@@ -230,7 +230,6 @@ export function TxDetail({ id, onClose }: { id: string; onClose: () => void }) {
           {tx.status === 'completed' && <Badge tone="positive">Effectuée</Badge>}
           {tx.status === 'pending' && <Badge tone="warning">En attente</Badge>}
           {tx.status === 'cancelled' && <Badge>Annulée</Badge>}
-          <Badge tone="accent">Simulation</Badge>
         </div>
       </div>
 
@@ -336,7 +335,6 @@ export function TxDetail({ id, onClose }: { id: string; onClose: () => void }) {
         )}
       </div>
       {!cancel.ok && tx.status !== 'cancelled' && <p className="mt-3 text-center text-[12px] text-ink-3">{cancel.reason}</p>}
-      <p className="mt-3 text-center text-[11.5px] text-ink-3">Opération simulée — ce détail ne constitue pas un justificatif bancaire.</p>
 
       <ConfirmDialog
         open={confirm === 'cancel'}

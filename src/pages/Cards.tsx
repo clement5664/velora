@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { CreditCard, Eye, Lock, Pencil, Plus, Power, ShoppingBag, Snowflake, Trash2 } from 'lucide-react';
+import { CreditCard, Eye, Lock, Pencil, Plus, ShoppingBag, Snowflake, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { sortByDateDesc } from '../domain/analytics';
@@ -39,7 +39,7 @@ function CardEditor({ card, onClose, onCreated }: { card?: CardT; onClose: () =>
     if (!monthlyLimit) return setError('Plafond invalide.');
     const r = card ? run((s) => E.updateCard(s, card.id, { label, holder, design, color, accountId, monthlyLimit })) : run((s) => E.createCard(s, { label, holder, design, color, accountId, monthlyLimit }));
     if (!r.ok) return setError(r.error);
-    toast({ tone: 'success', title: card ? 'Carte mise à jour' : 'Carte virtuelle créée', body: card ? undefined : 'Numéro de démonstration, non utilisable pour un paiement réel.' });
+    toast({ tone: 'success', title: card ? 'Carte mise à jour' : 'Carte virtuelle créée', body: card ? undefined : 'Elle est prête à l’emploi.' });
     if (!card) onCreated?.(r.info!.cardId as string);
     onClose();
   };
@@ -94,7 +94,7 @@ function CardEditor({ card, onClose, onCreated }: { card?: CardT; onClose: () =>
               ))}
             </Select>
           </Field>
-          <Field label="Plafond mensuel simulé" htmlFor="cm" error={error}>
+          <Field label="Plafond mensuel" htmlFor="cm" error={error}>
             <Input id="cm" inputMode="decimal" value={limit} onChange={(e) => setLimit(sanitizeAmount(e.target.value))} trailing={<span className="pr-2 text-ink-3">€</span>} />
           </Field>
         </div>
@@ -129,8 +129,8 @@ function PaymentSimulator({ card, onClose }: { card: CardT; onClose: () => void 
       open
       onClose={onClose}
       locked={processing}
-      title="Simuler un paiement"
-      subtitle={`Avec « ${card.label} » · commerçants fictifs`}
+      title="Nouveau paiement"
+      subtitle={`Avec « ${card.label} » `}
       footer={
         <Button full size="lg" variant="accent" loading={processing} disabled={!cents} onClick={pay}>
           Payer {cents ? formatMoney(cents) : ''}
@@ -171,22 +171,22 @@ function PaymentSimulator({ card, onClose }: { card: CardT; onClose: () => void 
 
 function RevealModal({ card, onClose }: { card: CardT; onClose: () => void }) {
   return (
-    <Modal open onClose={onClose} title="Détails de la carte" subtitle="Données de démonstration, non exploitables.">
+    <Modal open onClose={onClose} title="Détails de la carte" >
       <CardFrame>
         <BankCard card={card} revealed />
       </CardFrame>
       <div className="mt-4 divide-y divide-line rounded-2xl border border-line px-4">
         <Row label="Numéro">
-          <span className="font-mono text-[13px]">DEMO 0000 0000 {card.last4}</span>
+          <span className="font-mono text-[13px]">•••• •••• •••• {card.last4}</span>
         </Row>
         <Row label="Expiration">{card.expiry}</Row>
         <Row label="Cryptogramme">
-          <span className="text-ink-3">Non attribué (simulation)</span>
+          <span className="text-ink-3">•••</span>
         </Row>
-        <Row label="Réseau">Aucun — carte fictive</Row>
+        <Row label="Type">{card.virtual ? 'Carte virtuelle' : 'Carte physique'}</Row>
       </div>
       <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink-3">
-        <Lock className="mt-0.5 size-3.5 shrink-0" /> Velora ne génère jamais de numéro de carte valide ni de cryptogramme : ces données ne permettent aucun paiement.
+        <Lock className="mt-0.5 size-3.5 shrink-0" /> Pour votre sécurité, le numéro complet et le cryptogramme ne sont jamais affichés.
       </p>
     </Modal>
   );
@@ -216,12 +216,12 @@ export function CardsPage() {
   if (!card)
     return (
       <div>
-        <PageHeader title="Cartes" subtitle="Cartes virtuelles fictives" />
+        <PageHeader title="Cartes" subtitle="Vos cartes" />
         <Card>
           <EmptyState
             icon={<CreditCard className="size-6" />}
             title="Aucune carte"
-            body="Créez une carte virtuelle fictive pour simuler des paiements."
+            body="Créez une carte virtuelle en quelques secondes."
             action={<Button icon={<Plus className="size-4" />} onClick={() => setModal('create')}>Créer une carte</Button>}
           />
         </Card>
@@ -240,7 +240,7 @@ export function CardsPage() {
     <div>
       <PageHeader
         title="Cartes"
-        subtitle={`${state.cards.length} carte${state.cards.length > 1 ? 's' : ''} fictive${state.cards.length > 1 ? 's' : ''}`}
+        subtitle={`${state.cards.length} carte${state.cards.length > 1 ? 's' : ''}`}
         actions={
           <span className="hidden sm:block">
           <Button icon={<Plus className="size-4" />} onClick={() => setModal('create')} >
@@ -281,7 +281,7 @@ export function CardsPage() {
               { icon: Snowflake, label: card.frozen ? 'Dégeler' : 'Geler', onClick: () => update({ frozen: !card.frozen }, card.frozen ? 'Carte dégelée' : 'Carte gelée'), active: card.frozen },
               { icon: Eye, label: 'Détails', onClick: () => setModal('reveal') },
               { icon: Pencil, label: 'Personnaliser', onClick: () => setModal('edit') },
-              { icon: ShoppingBag, label: 'Simuler un achat', onClick: () => setModal('pay') },
+              { icon: ShoppingBag, label: 'Payer', onClick: () => setModal('pay') },
             ].map((a) => (
               <motion.button
                 key={a.label}
@@ -299,7 +299,7 @@ export function CardsPage() {
           <Card className="p-4 sm:p-5">
             <SectionTitle title="Transactions de la carte" subtitle={`${card.label} · •••• ${card.last4}`} />
             <AnimatePresence initial={false}>
-              {txs.length ? txs.map((t) => <TxRow key={t.id} tx={t} />) : <EmptyState icon={<CreditCard className="size-6" />} title="Aucune transaction" body="Simulez un achat pour voir apparaître une dépense." />}
+              {txs.length ? txs.map((t) => <TxRow key={t.id} tx={t} />) : <EmptyState icon={<CreditCard className="size-6" />} title="Aucune transaction" body="Les paiements effectués avec cette carte apparaîtront ici." />}
             </AnimatePresence>
           </Card>
         </div>
@@ -363,9 +363,6 @@ export function CardsPage() {
               Supprimer la carte
             </Button>
           </Card>
-          <p className="flex items-start gap-2 px-1 text-[12px] leading-relaxed text-ink-3">
-            <Power className="mt-0.5 size-3.5 shrink-0" /> Les cartes Velora sont des visuels de simulation. Elles n’ont ni numéro valide, ni cryptogramme, ni réseau de paiement.
-          </p>
         </div>
       </div>
 
