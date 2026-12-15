@@ -4,6 +4,7 @@
  * The store commits the new state in a single assignment, which makes each operation atomic:
  * either all its effects (debit, credit, history, notifications) apply, or none do.
  */
+import { autoTransferFor, slotOf } from './autoTransfers';
 import { CATEGORY_MAP, MERCHANT_MAP } from './catalog';
 import { demoAccountNumber, demoIban, demoLast4, reference, uid } from './ids';
 import { formatMoney, MAX_OPERATION } from './money';
@@ -536,4 +537,35 @@ export function saveGoal(state: BankState, p: { id?: string; name: string; targe
 
 export function deleteGoal(state: BankState, id: string): Result {
   return ok({ ...state, goals: state.goals.filter((g) => g.id !== id) });
+}
+
+/* ------------------------------------------------------------------ */
+/* Virements reçus automatiques                                        */
+/* ------------------------------------------------------------------ */
+
+export function setAutoTransfers(state: BankState, enabled: boolean, now = new Date()): Result {
+  const current = state.autoTransfers;
+  if (enabled && current?.enabled) return ok(state);
+  return ok({ ...state, autoTransfers: { enabled, lastSlot: slotOf(now.getTime()), accountId: current?.accountId } });
+}
+
+/** Crédite chaque créneau de 30 min écoulé depuis le dernier passage (même montant que la notification). */
+export function applyAutoTransfers(state: BankState, now = new Date()): BankState {
+  const at = state.autoTransfers;
+  if (!at?.enabled) return state;
+  const target = slotOf(now.getTime());
+  if (target <= at.lastSlot) return state;
+  const acc = (at.accountId && getAccount(state, at.accountId)) || getAccount(state, state.primaryAccountId);
+  if (!acc) return state;
+  const from = Math.max(at.lastSlot + 1, target - 2000); // au plus ~6 semaines de rattrapage
+  let next: BankState = state;
+  const txs: Transaction[] = [];
+  for (let slot = from; slot <= target; slot++) {
+    const t = autoTransferFor(slot);
+    const date = new Date(t.date);
+    const tx = makeTx({ accountId: acc.id, type: 'transfer_in', amount: t.amount, description: `Virement de ${t.sender}`, counterparty: t.sender, category: 'income' }, date);
+    txs.push(tx);
+    if (target - slot < 10) next = notify(next, { kind: 'transfer', title: 'Virement reçu', body: `${formatMoney(t.amount)} de ${t.sender}.`, link: `/historique?tx=${tx.id}` }, date);
+  }
+  return { ...next, transactions: [...next.transactions, ...txs], autoTransfers: { ...at, lastSlot: target } };
 }

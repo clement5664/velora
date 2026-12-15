@@ -17,12 +17,13 @@ interface Actions {
   markAllRead: () => void;
   clearNotifications: () => void;
   reset: () => void;
+  tick: () => void;
 }
 
 export type BankStore = BankState & Actions;
 
 function pickState(s: BankStore): BankState {
-  const { run: _r, updateProfile: _u, updateSettings: _s, markNotificationRead: _m, markAllRead: _a, clearNotifications: _c, reset: _x, ...data } = s;
+  const { run: _r, updateProfile: _u, updateSettings: _s, markNotificationRead: _m, markAllRead: _a, clearNotifications: _c, reset: _x, tick: _t, ...data } = s;
   return data;
 }
 
@@ -48,6 +49,11 @@ export const useBank = create<BankStore>()(
       markAllRead: () => set((s) => ({ notifications: s.notifications.map((n) => ({ ...n, read: true })) })),
       clearNotifications: () => set({ notifications: [] }),
       reset: () => set({ ...createInitialState() }),
+      tick: () => {
+        const cur = pickState(get());
+        const next = E.applyAutoTransfers(cur);
+        if (next !== cur) set(next);
+      },
     }),
     {
       name: STORAGE_KEY,

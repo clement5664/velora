@@ -34,6 +34,19 @@ export function App() {
   const reduceMotion = useBank((s) => s.settings.reduceMotion);
   usePageTitle(location.pathname);
 
+  // Virements automatiques : crédite les créneaux écoulés à l'ouverture, au retour sur l'appli et chaque minute.
+  useEffect(() => {
+    const tick = () => useBank.getState().tick();
+    tick();
+    const id = window.setInterval(tick, 60_000);
+    const onVis = () => document.visibilityState === 'visible' && tick();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.classList.toggle('reduce-motion', reduceMotion);

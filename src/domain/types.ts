@@ -168,6 +168,8 @@ export interface BankState {
   notifications: AppNotification[];
   /** Keys of budget alerts already sent ("2026-12:global:80"). */
   alertsSent: string[];
+  /** Virements reçus automatiques (toutes les 30 min). */
+  autoTransfers?: { enabled: boolean; lastSlot: number; accountId?: string };
 }
 
 export type Result<T = BankState> = { ok: true; state: T; info?: Record<string, unknown> } | { ok: false; error: string };

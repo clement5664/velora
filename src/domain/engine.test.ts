@@ -135,3 +135,24 @@ describe('parseAmount', () => {
     expect(parseAmount('')).toBe(null);
   });
 });
+
+describe('virements automatiques', () => {
+  it('crédite un virement de 15 à 300 € par créneau de 30 min, une seule fois', async () => {
+    const { autoTransferFor, slotOf, SLOT_MS } = await import('./autoTransfers');
+    const t0 = new Date('2026-12-15T10:05:00Z');
+    const s0 = createInitialState(t0);
+    const total0 = E.totalBalance(s0);
+    const on = E.setAutoTransfers(s0, true, t0);
+    if (!on.ok) throw new Error();
+    const later = new Date(t0.getTime() + 3 * SLOT_MS);
+    const s1 = E.applyAutoTransfers(on.state, later);
+    const first = slotOf(t0.getTime());
+    const expected = [1, 2, 3].map((i) => autoTransferFor(first + i).amount);
+    expected.forEach((a) => expect(a >= 1500 && a <= 30000).toBe(true));
+    expect(E.totalBalance(s1) - total0).toBe(expected.reduce((a, b) => a + b, 0));
+    expect(E.applyAutoTransfers(s1, later)).toBe(s1);
+    const off = E.setAutoTransfers(s1, false, later);
+    if (!off.ok) throw new Error();
+    expect(E.applyAutoTransfers(off.state, new Date(later.getTime() + 5 * SLOT_MS))).toBe(off.state);
+  });
+});

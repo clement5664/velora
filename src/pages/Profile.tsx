@@ -9,6 +9,7 @@ import { toast } from '../store/ui';
 import { sanitizeAmount } from '../components/AmountInput';
 import { Avatar } from '../components/brand';
 import { InstallSetting } from '../components/InstallApp';
+import { AutoTransferSetting } from '../components/AutoTransfers';
 import { PageHeader } from '../components/Layout';
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { Badge, Button, Card, Field, Input, Row, Segmented, Select, Toggle } from '../components/ui/primitives';
@@ -132,7 +133,7 @@ export function ProfilePage() {
   };
 
   const exportData = (mode: 'file' | 'copy') => {
-    const { run: _r, updateProfile: _u, updateSettings: _s, markNotificationRead: _m, markAllRead: _a, clearNotifications: _c, reset: _x, ...data } = useBank.getState();
+    const { run: _r, updateProfile: _u, updateSettings: _s, markNotificationRead: _m, markAllRead: _a, clearNotifications: _c, reset: _x, tick: _t, ...data } = useBank.getState();
     const json = JSON.stringify({ notice: 'Export de démonstration Velora — données fictives.', ...data }, null, 2);
     if (mode === 'copy') {
       void copyText(json).then((ok) => toast(ok ? { tone: 'success', title: 'Données copiées', body: 'Le JSON est dans le presse-papiers.' } : { tone: 'error', title: 'Copie impossible' }));
@@ -251,6 +252,7 @@ export function ProfilePage() {
                 <Toggle label={t} checked={settings.notifications[k]} onChange={(v) => setNotif(k, v)} />
               </SettingRow>
             ))}
+            <AutoTransferSetting />
           </Section>
 
           <Section icon={Lock} title="Confidentialité">
