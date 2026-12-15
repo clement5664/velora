@@ -309,17 +309,17 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
   const profile = useBank((s) => s.profile);
   const navigate = useNavigate();
   return (
-    <header className="mb-6 flex items-center justify-between gap-4 sm:mb-8">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="mb-6 flex items-center justify-between gap-2 sm:mb-8 sm:gap-4">
+      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
         <button type="button" onClick={() => navigate('/profil')} className="shrink-0 lg:hidden" aria-label="Profil">
-          <Avatar name={`${profile.firstName} ${profile.lastName}`} src={profile.avatar} size={38} />
+          <Avatar name={`${profile.firstName} ${profile.lastName}`} src={profile.avatar} size={36} />
         </button>
         <div className="min-w-0">
           {subtitle && <div className="truncate text-[13px] text-ink-3">{subtitle}</div>}
-          <h1 className="truncate text-[22px] leading-tight font-semibold tracking-[-0.03em] sm:text-[26px]">{title}</h1>
+          <h1 className="truncate text-[20px] leading-tight font-semibold tracking-[-0.03em] sm:text-[26px]">{title}</h1>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="-mr-1.5 flex shrink-0 items-center gap-0.5 sm:mr-0 sm:gap-2">
         {actions}
         <HeaderActions />
       </div>
