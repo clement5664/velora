@@ -4,7 +4,7 @@
  * The store commits the new state in a single assignment, which makes each operation atomic:
  * either all its effects (debit, credit, history, notifications) apply, or none do.
  */
-import { autoTransferFor, slotOf } from './autoTransfers';
+import { autoTransferFor, describe, slotOf } from './autoTransfers';
 import { CATEGORY_MAP, MERCHANT_MAP } from './catalog';
 import { demoAccountNumber, demoIban, demoLast4, reference, uid } from './ids';
 import { formatMoney, MAX_OPERATION } from './money';
@@ -563,9 +563,10 @@ export function applyAutoTransfers(state: BankState, now = new Date()): BankStat
   for (let slot = from; slot <= target; slot++) {
     const t = autoTransferFor(slot);
     const date = new Date(t.date);
-    const tx = makeTx({ accountId: acc.id, type: 'transfer_in', amount: t.amount, description: `Virement de ${t.sender}`, counterparty: t.sender, category: 'income' }, date);
+    const d = describe(t);
+    const tx = makeTx({ accountId: acc.id, type: 'transfer_in', amount: t.amount, description: d.label, counterparty: t.sender, category: 'income' }, date);
     txs.push(tx);
-    if (target - slot < 10) next = notify(next, { kind: 'transfer', title: 'Virement reçu', body: `${formatMoney(t.amount)} de ${t.sender}.`, link: `/historique?tx=${tx.id}` }, date);
+    if (target - slot < 10) next = notify(next, { kind: 'transfer', title: d.title, body: `${d.body}.`, link: `/historique?tx=${tx.id}` }, date);
   }
   return { ...next, transactions: [...next.transactions, ...txs], autoTransfers: { ...at, lastSlot: target } };
 }

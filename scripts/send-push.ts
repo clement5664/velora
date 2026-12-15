@@ -1,6 +1,6 @@
 // Envoie la notification du créneau en cours. Lancé toutes les 30 min par .github/workflows/push.yml.
 import webpush from 'web-push';
-import { autoTransferFor, formatEuros, slotOf, VAPID_PUBLIC_KEY } from '../src/domain/autoTransfers.ts';
+import { autoTransferFor, describe, slotOf, VAPID_PUBLIC_KEY } from '../src/domain/autoTransfers.ts';
 
 const priv = process.env.VAPID_PRIVATE_KEY?.trim();
 const subRaw = process.env.PUSH_SUBSCRIPTION?.trim();
@@ -11,7 +11,8 @@ if (!priv || !subRaw) {
 
 webpush.setVapidDetails('https://github.com/clement5664/velora', VAPID_PUBLIC_KEY, priv);
 const t = autoTransferFor(slotOf(Date.now()));
-const payload = JSON.stringify({ title: 'Virement reçu', body: `+${formatEuros(t.amount)} de ${t.sender}`, slot: t.slot });
+const d = describe(t);
+const payload = JSON.stringify({ title: d.title, body: d.body, slot: t.slot });
 
 try {
   const res = await webpush.sendNotification(JSON.parse(subRaw), payload, { TTL: 1800, urgency: 'high' });

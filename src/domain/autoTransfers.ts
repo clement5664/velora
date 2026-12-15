@@ -21,18 +21,24 @@ export const SENDERS = [
   'Léa Fontaine',
   'Théo Mercier',
   'Manon Chevalier',
-  'Studio Lumen',
-  'Atelier Brume',
-  'Maison Calade',
-  'Agence Pivot',
 ];
+
+/** Marques inventées pour les paiements de collaboration. */
+export const COLLAB_BRANDS = ['Studio Lumen', 'Atelier Brume', 'Maison Calade', 'Agence Pivot', 'Maison Orée', 'Lunéo Studio'];
+
+/** Part des créneaux qui sont des paiements de collaboration. */
+const COLLAB_SHARE = 1 / 3;
 
 export function slotOf(time: number): number {
   return Math.floor(time / SLOT_MS);
 }
 
 function rand(seed: number): () => number {
-  let a = (seed * 2654435761) >>> 0;
+  // Mélange du numéro de créneau (finaliseur murmur3) : créneaux voisins → tirages indépendants.
+  let a = seed >>> 0;
+  a = Math.imul(a ^ (a >>> 16), 0x85ebca6b);
+  a = Math.imul(a ^ (a >>> 13), 0xc2b2ae35);
+  a = (a ^ (a >>> 16)) >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
@@ -44,6 +50,7 @@ function rand(seed: number): () => number {
 
 export interface AutoTransfer {
   slot: number;
+  kind: 'transfer' | 'collab';
   amount: number; // centimes
   sender: string;
   date: number; // ms
@@ -52,8 +59,17 @@ export interface AutoTransfer {
 export function autoTransferFor(slot: number): AutoTransfer {
   const r = rand(slot);
   const amount = MIN_AMOUNT + Math.floor(r() * (MAX_AMOUNT - MIN_AMOUNT + 1));
-  const sender = SENDERS[Math.floor(r() * SENDERS.length)];
-  return { slot, amount, sender, date: slot * SLOT_MS };
+  const personIndex = r();
+  const kind = r() < COLLAB_SHARE ? 'collab' : 'transfer';
+  const sender = kind === 'collab' ? COLLAB_BRANDS[Math.floor(r() * COLLAB_BRANDS.length)] : SENDERS[Math.floor(personIndex * SENDERS.length)];
+  return { slot, kind, amount, sender, date: slot * SLOT_MS };
+}
+
+/** Texte commun à la notification du téléphone et à celle de l'appli. */
+export function describe(t: AutoTransfer) {
+  return t.kind === 'collab'
+    ? { title: 'Paiement de collaboration', body: `+${formatEuros(t.amount)} de ${t.sender}`, label: `Collaboration ${t.sender}` }
+    : { title: 'Virement reçu', body: `+${formatEuros(t.amount)} de ${t.sender}`, label: `Virement de ${t.sender}` };
 }
 
 export function formatEuros(cents: number): string {
