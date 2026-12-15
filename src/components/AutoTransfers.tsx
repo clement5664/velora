@@ -77,7 +77,7 @@ export function AutoTransferSetting() {
       <Modal open={!!code} onClose={() => setCode(null)} title="Dernière étape">
         <ol className="list-decimal space-y-2 pl-5 text-[14px] text-ink-2">
           <li>Appuie sur « Copier le code » ci-dessous.</li>
-          <li>Envoie ce code à Claude dans la conversation (ou ajoute-le toi-même comme secret GitHub <span className="font-mono text-[12.5px]">PUSH_SUBSCRIPTION</span>).</li>
+          <li>Sur GitHub, dans Settings → Secrets and variables → Actions, crée un secret nommé <span className="font-mono text-[12.5px]">PUSH_SUBSCRIPTION</span> et colle le code.</li>
           <li>Les notifications arrivent ensuite toutes les 30 minutes, même appli fermée.</li>
         </ol>
         <div className="mt-4 max-h-28 overflow-auto rounded-xl bg-surface-2 p-3 font-mono text-[11px] break-all text-ink-3">{code}</div>
