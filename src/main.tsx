@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import { App } from './App';
+import { LockGate } from './components/Lock';
 import { setupPwa } from './lib/pwa';
 import { STORAGE_KEY, useBank } from './store/bank';
 import './index.css';
@@ -23,7 +24,9 @@ void setupPwa();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
-      <App />
+      <LockGate>
+        <App />
+      </LockGate>
     </HashRouter>
   </StrictMode>,
 );

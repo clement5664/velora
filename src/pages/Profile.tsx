@@ -10,6 +10,7 @@ import { sanitizeAmount } from '../components/AmountInput';
 import { Avatar } from '../components/brand';
 import { InstallSetting } from '../components/InstallApp';
 import { AutoTransferSetting } from '../components/AutoTransfers';
+import { SecuritySettings } from '../components/Lock';
 import { PageHeader } from '../components/Layout';
 import { ConfirmDialog, Modal } from '../components/ui/Modal';
 import { Badge, Button, Card, Field, Input, Row, Segmented, Select, Toggle } from '../components/ui/primitives';
@@ -253,6 +254,10 @@ export function ProfilePage() {
               </SettingRow>
             ))}
             <AutoTransferSetting />
+          </Section>
+
+          <Section icon={ShieldCheck} title="Sécurité">
+            <SecuritySettings Row={SettingRow} />
           </Section>
 
           <Section icon={Lock} title="Confidentialité">
